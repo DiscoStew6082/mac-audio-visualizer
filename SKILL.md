@@ -3,135 +3,58 @@ name: mac-audio-visualizer
 description: Set up a Winamp/MilkDrop-style audio visualizer on macOS using BlackHole + ProjectMilkSyphon. Routes browser/Twitch/stream audio to a real-time MilkDrop visualizer while preserving normal headphone output. Use when user wants music visualization, MilkDrop visuals, or audio-reactive graphics from stream audio.
 ---
 
-# Mac Audio Visualizer Setup
+# Mac audio visualizer setup
 
-## Goal
+Send stream audio to BlackHole 2ch and your headphones or speakers at the same time. ProjectMilkSyphon reads BlackHole as an input; no screen recording is needed.
 
-Route live audio (Twitch streams, browser radio, internet radio) into a MilkDrop/projectM-style visualizer **without stopping normal headphone/speaker output**.
+Ask before installing software, downloading assets, changing audio routes, granting permissions, or opening apps or streams on the user's behalf. A system-wide route can include audio from other apps; use per-app capture if you only want the browser.
 
-```
-Audio Source (Chrome/Twitch/Safari)
-    → macOS Output
-        ├──→ External Headphones / Speakers (normal listening)
-        └──→ BlackHole 2ch (virtual loopback)
-                └──→ ProjectMilkSyphon (visualizer reacts in real-time)
-```
+## Step 1: Install BlackHole
 
-## Prerequisites
+Follow the [BlackHole guide](docs/blackhole.md#installation) to install BlackHole 2ch and SwitchAudioSource using [Homebrew](https://brew.sh).
 
-- macOS 13+ (for ProjectMilkSyphon v3.8)
-- Homebrew installed
-- Mac Studio or any Mac with audio output
+## Step 2: Install ProjectMilkSyphon and presets
 
----
+Check macOS compatibility on the [ProjectMilkSyphon download page](https://vdmx.vidvox.net/blog/projectmilksyphon) and install the app in `/Applications/`.
 
-## Step 1: Install BlackHole Virtual Audio Driver
-
-BlackHole creates a virtual audio device that lets you capture system audio without screen recording.
-
-**Full details:** [docs/blackhole.md](docs/blackhole.md)
-
-```bash
-brew install blackhole-2ch
-```
-
-After installation, **reboot your Mac** — the kernel extension requires it.
-
----
-
-## Step 2: Install ProjectMilkSyphon Visualizer
-
-ProjectMilkSyphon v3.8+ can capture system audio directly on macOS 13+.
-
-1. Visit: **https://vdmx.vidvox.net/blog/projectmilksyphon**
-2. Download and install the `.dmg`
-
-### Install Presets
+From the repository root, run:
 
 ```bash
 ./scripts/install-presets.sh
 ```
 
-This downloads ~9,795 MilkDrop presets + 66 textures to `~/share/projectM/`.
+The script downloads third-party preset and texture archives to install under `~/share/projectM/`. In ProjectMilkSyphon, open **Settings → Files** and select that folder.
 
-In ProjectMilkSyphon: Settings → Files tab → navigate to `~/share/projectM/`
+## Step 3: Route audio to both destinations
 
----
+In Audio MIDI Setup, [create and select a Multi-Output Device](docs/blackhole.md#creating-the-multi-output-device) containing both your headphones or speakers and BlackHole 2ch.
 
-## Step 3: Create Multi-Output Audio Route
+## Step 4: Select the visualizer input
 
-**Full details:** [docs/blackhole.md](docs/blackhole.md)
+Open ProjectMilkSyphon. Under **Settings → Audio Source**, select **BlackHole 2ch**, not the built-in microphone.
 
-Use **Audio MIDI Setup** (`Cmd+Space` → "MIDI"):
-
-1. Click the `+` button bottom-left
-2. Select **Create Multi-Output Device**
-3. Check both your headphones AND **BlackHole 2ch**
-4. Right-click → **Use This Device For Sound Output**
-
----
-
-## Step 4: Configure ProjectMilkSyphon
-
-1. Launch **ProjectMilkSyphon** from `/Applications/`
-2. Click the **Settings gear icon**
-3. Go to **Audio Source** → select **BlackHole 2ch**
-
-The visualizer begins reacting immediately.
-
----
-
-## Step 5: Verify Everything Works
+## Step 5: Verify playback and visuals
 
 ```bash
 ./scripts/verify-audio-route.sh
 ```
 
-Then open a stream in your browser — you should hear audio and see the visualizer moving.
+The diagnostic reports device listings, a process match, and a local preset count. It doesn't verify the active route, signal, or loaded presets. If BlackHole is missing, follow the [driver recovery steps](docs/blackhole.md#if-blackhole-is-missing) before considering a restart.
 
-### Quick Launch for Twitch
+Play a stream. Confirm you can hear it through your headphones or speakers and see the visualizer respond to the same audio.
+
+### Quick launch for Twitch
 
 ```bash
-./scripts/launch_twitch_visualizer.sh <channel>
-# Example:
-./scripts/launch_twitch_visualizer.sh your_channel_name
+bash scripts/launch_twitch_visualizer.sh your_channel_name
 ```
 
----
+The launcher opens Twitch and opens ProjectMilkSyphon if it isn't running. You still need to select the input and check playback and visuals.
 
-## Alternative: Loopback (Paid)
+## Alternative: Loopback (paid)
 
-If you prefer not to use BlackHole, [Rogue Amoeba Loopback](https://rogueamoeba.com/loopback/) ($129) offers a GUI-based routing with per-app capture.
-
-**Full comparison:** [docs/loopback.md](docs/loopback.md)
-
----
+[Loopback](docs/loopback.md) can limit capture to a single app instead of routing system audio.
 
 ## Troubleshooting
 
-See [docs/troubleshooting.md](docs/troubleshooting.md) for the full matrix of issues and fixes, or run:
-
-```bash
-./scripts/verify-audio-route.sh
-```
-
----
-
-## Architecture Notes
-
-| Component | Role |
-|-----------|------|
-| BlackHole 2ch | Virtual audio cable — copies output to an input device |
-| Multi-Output Device | Merges headphone + BlackHole into single logical output |
-| ProjectMilkSyphon | Receives BlackHole input, runs MilkDrop visualizer, outputs Syphon |
-| SwitchAudioSource | CLI tool for managing audio routing without GUI |
-
-### Why this works
-
-macOS normally has one active output. By creating a Multi-Output Device that contains both your headphones AND BlackHole:
-- Audio plays to headphones (you hear it)
-- Audio ALSO plays to BlackHole
-- ProjectMilkSyphon reads from BlackHole as an input device
-- Visualizer renders in real-time
-
-No screen capture needed — this is pure audio routing.
+See [Troubleshooting](docs/troubleshooting.md) for audio, permissions, presets, and launch issues.

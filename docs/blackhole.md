@@ -1,69 +1,31 @@
-# BlackHole Setup
+# BlackHole setup
 
-BlackHole is a virtual audio driver for macOS that creates a "loopback" device — audio sent to it can be read back as an input, enabling capture of system audio without screen capture or Satisfyu.
+[BlackHole](https://github.com/ExistentialAudio/BlackHole) is a virtual audio driver. It makes audio sent to its output available as an input without screen recording.
 
 ## Installation
 
+With Homebrew installed, run:
+
 ```bash
 brew install blackhole-2ch
-```
-
-After installation, **reboot your Mac** — kernel extensions load at startup.
-
-### Register with macOS Audio Server
-
-If you've upgraded from an older BlackHole or the driver isn't detected:
-
-```bash
-sudo killall coreaudiod && sleep 4 && SwitchAudioSource -a
-```
-
-You should see `BlackHole 2ch` listed under both inputs and outputs:
-- **Inputs:** BlackHole 2ch, External Microphone
-- **Outputs:** BlackHole 2ch, External Headphones, Mac Studio Speakers
-
-If `SwitchAudioSource` is not installed:
-```bash
 brew install switchaudio-osx
 ```
 
-### Verify the Driver Is Loaded
+SwitchAudioSource is for the command-line checks and launcher.
 
-```bash
-ls /Library/Audio/Plug-Ins/HAL/BlackHole2ch.driver
-```
+### If BlackHole is missing
 
-If this path doesn't exist after a reboot, BlackHole didn't install correctly — try uninstalling and reinstalling via Homebrew.
-
----
+1. Look for **BlackHole 2ch** among both inputs and outputs in Audio MIDI Setup.
+2. Check whether `/Library/Audio/Plug-Ins/HAL/BlackHole2ch.driver` exists. That shows the driver files are present, not that macOS has loaded them.
+3. Follow current upstream recovery instructions before reinstalling or restarting. Restarting the Mac or the audio service interrupts audio; save work and get the user's approval first. Recheck the device lists afterward. Treat the restart suggestion in the diagnostic as optional, not a required first step.
 
 ## Creating the Multi-Output Device
 
-The goal: route audio to both your headphones AND BlackHole simultaneously, so you hear normally while the visualizer captures.
+1. Open **Audio MIDI Setup**.
+2. Click **+**, then **Create Multi-Output Device**.
+3. Check both your headphones, speakers, or audio interface (whichever you listen through) and **BlackHole 2ch**.
+4. Right-click the new device and select **Use This Device For Sound Output**.
 
-1. Open **Audio MIDI Setup** (`Cmd+Space` → "MIDI")
-2. Click the `+` button bottom-left
-3. Select **Create Multi-Output Device**
-4. In the right panel, check BOTH:
-   - Your headphones or audio interface (e.g., "External Headphones", "USB Audio Interface")
-   - **BlackHole 2ch**
-5. Right-click the new multi-output device → **Use This Device For Sound Output**
+### Verify the route
 
-All system audio now goes to both destinations at once.
-
-### Verify From CLI
-
-```bash
-SwitchAudioSource -a -t output
-# Expected output includes BlackHole 2ch AND your headphones, both checked in the multi-output device
-```
-
-## Architecture
-
-```
-Browser/Twitch/Safari → macOS Output (Multi-Output Device)
-                              ├──→ Headphones / Speakers  (you hear it here)
-                              └──→ BlackHole 2ch          (ProjectMilkSyphon reads from here)
-```
-
-No screen recording needed — pure audio routing via the kernel-level virtual device.
+`SwitchAudioSource -a -t output` lists available outputs, not which devices belong to the selected route. Check membership in Audio MIDI Setup and the selected output in **System Settings → Sound**. Then [verify playback and visuals](../SKILL.md#step-5-verify-playback-and-visuals).
