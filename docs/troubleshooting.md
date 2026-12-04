@@ -1,61 +1,34 @@
 # Troubleshooting
 
-## "I hear audio but visualizer does not move"
+## I hear audio but the visualizer does not move
 
-1. ProjectMilkSyphon Settings → Audio Source → confirm **BlackHole 2ch** is selected (not Built-in Microphone)
-2. System Settings → Privacy & Security → **Microphone** → ensure ProjectMilkSyphon has permission
-3. System Settings → Privacy & Security → **System Audio Capture** → ensure ProjectMilkSyphon has permission
-4. Increase volume on your audio source — very quiet audio won't trigger the visualizer
+- In **ProjectMilkSyphon → Settings → Audio Source**, select BlackHole 2ch or the intended Loopback input, not the built-in microphone.
+- Check the source volume. If macOS requires permission for this input, check **System Settings → Privacy & Security** for ProjectMilkSyphon. Permission names vary by macOS version. Only grant what the selected route needs, with the user's approval.
 
-## "Visualizer moves but I hear nothing"
+## The visualizer moves but I hear nothing
 
-1. Audio MIDI Setup → right-click multi-output device → confirm headphones are checked
-2. System Settings → Sound → Output → select your headphones (not BlackHole alone)
-3. `SwitchAudioSource -a -t output` — should show both BlackHole AND headphones
+Check that the [Multi-Output Device](blackhole.md#creating-the-multi-output-device) is the selected output and includes your listening device. Selecting headphones alone may restore listening but bypass BlackHole.
 
-## "BlackHole 2ch does not show up in audio devices"
+## BlackHole 2ch does not show up
 
-1. **Reboot** — kernel extensions load at startup
-2. If already rebooted, run: `sudo killall coreaudiod && sleep 4`
-3. Check driver is installed: `ls /Library/Audio/Plug-Ins/HAL/BlackHole2ch.driver`
+Follow the [missing-driver steps](blackhole.md#if-blackhole-is-missing) before reinstalling or interrupting audio.
 
-## "Audio level is too low or clipping in visualizer"
+## The visualizer input is too quiet or clips
 
-1. ProjectMilkSyphon Settings → adjust **Gain** slider upward
-2. In Audio MIDI Setup multi-output device, you can lower BlackHole relative to headphones to balance
+Check the source level first. Raise gain for quiet input or lower it for clipping if the app exposes a gain control. Separate device volumes depend on the hardware and route.
 
-## "Bluetooth headphones not included in the route"
+## Bluetooth headphones are missing or out of sync
 
-1. Bluetooth devices appear as separate output devices
-2. Add your Bluetooth device to the multi-output device alongside BlackHole
-3. Note: Bluetooth introduces latency — visualizer may be slightly behind audio
+Connect them first, then add them alongside BlackHole if Audio MIDI Setup lists them. Bluetooth can add delay, so audio and visuals may not line up.
 
-## "ProjectMilkSyphon shows no presets / blank preset list"
+## ProjectMilkSyphon shows no presets
 
-1. Settings → Files tab → navigate to `/Users/YOUR_USER/share/projectM/`
-2. Confirm it contains folders like `Reaction/`, `Fractal/`, `Geometric/` with `.milk` files inside
-3. If empty, re-download the preset pack:
-   ```bash
-   ./scripts/install-presets.sh
-   ```
+In **Settings → Files**, check that the app points to `~/share/projectM/` and the folder contains `.milk` files. If files are missing, see [preset setup](../SKILL.md#step-2-install-projectmilksyphon-and-presets).
 
-## "App won't launch / security warning"
+## The app will not launch or macOS warns about it
 
-1. System Settings → Privacy & Security → scroll down → "Open anyway" for ProjectMilkSyphon
-2. Or: Control-click ProjectMilkSyphon.app → Open → confirm
+Confirm you downloaded ProjectMilkSyphon from the vendor and that the warning is expected before considering an exception under current macOS instructions. If you cannot verify the source or explain the warning, stop. Don't disable security protections.
 
----
+## Diagnostic script
 
-## Diagnostic Script
-
-Run the verification script to check all components at once:
-
-```bash
-./scripts/verify-audio-route.sh
-```
-
-Checks:
-- All audio input/output devices
-- BlackHole registration with coreaudiod
-- Whether ProjectMilkSyphon is running
-- Preset count in `~/share/projectM/`
+From the repository root, run `./scripts/verify-audio-route.sh` to list inputs and outputs, look for BlackHole and a matching app process, and count local preset files. This does not prove route membership, audio signal, app responsiveness, or loaded presets.

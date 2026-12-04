@@ -1,52 +1,16 @@
 # mac-audio-visualizer
 
-Winamp/MilkDrop-style real-time audio visualizer for macOS, using **BlackHole** + **ProjectMilkSyphon**.
-
-Routes any system audio (Twitch streams, browser radio, etc.) into a MilkDrop/projectM visualizer while preserving normal headphone/speaker output.
-
-## Architecture
-
-```
-Audio Source (Chrome/Twitch/Safari)
-    → macOS Output
-        ├──→ Headphones / Speakers  (normal listening)
-        └──→ BlackHole 2ch          (virtual loopback)
-                └──→ ProjectMilkSyphon (visualizer reacts in real-time)
-```
-
-## Features
-
-- Real-time MilkDrop/projectM visualizer from any system audio source
-- No screen capture needed — pure audio routing via BlackHole virtual driver
-- 9,795 MilkDrop presets + 66 textures included
-- Multi-output routing so you hear audio normally while visualizing
-- CLI diagnostic tool to verify the entire audio chain
+Use BlackHole and ProjectMilkSyphon to make Winamp/MilkDrop-style visuals from macOS audio. A Multi-Output Device sends audio to both BlackHole and your headphones or speakers, so you can keep listening without recording your screen.
 
 ## Setup
 
-See [SKILL.md](SKILL.md) for step-by-step instructions covering:
-
-1. Install BlackHole 2ch via Homebrew
-2. Install ProjectMilkSyphon v3.8
-3. Download MilkDrop presets + textures
-4. Configure multi-output audio routing in Audio MIDI Setup
-5. Point ProjectMilkSyphon at BlackHole 2ch
+Follow [SKILL.md](SKILL.md) for setup and a listening test. See the [BlackHole guide](docs/blackhole.md) for routing details. Check the [ProjectMilkSyphon download page](https://vdmx.vidvox.net/blog/projectmilksyphon) for current macOS requirements. The launcher and diagnostic use [SwitchAudioSource](https://github.com/deweller/switchaudio-osx).
 
 ## Scripts
 
-| Script | Purpose |
-|--------|---------|
-| `scripts/install-presets.sh` | One-shot download of all ~10K presets and texture packs |
-| `scripts/verify-audio-route.sh` | CLI diagnostic — check BlackHole, ProjectMilkSyphon, preset count |
-
-## Requirements
-
-- macOS 13+ (for ProjectMilkSyphon v3.8)
-- [Homebrew](https://brew.sh)
-- [BlackHole 2ch](https://github.com/_existentialAudio/BlackHole) (`brew install blackhole-2ch`)
-- [ProjectMilkSyphon v3.8+](https://vdmx.vidvox.net/blog/projectmilksyphon)
-- [SwitchAudioSource](https://github.com/deweller/switchaudio-osx) (`brew install switchaudio-osx`)
+- [Preset installer](scripts/install-presets.sh): downloads projectM's [Cream of the Crop presets](https://github.com/projectM-visualizer/presets-cream-of-the-crop) and [MilkDrop texture pack](https://github.com/projectM-visualizer/presets-milkdrop-texture-pack). These downloads aren't bundled or pinned.
+- [Audio diagnostic](scripts/verify-audio-route.sh): lists devices, checks for a matching visualizer process, and counts local preset files. It does not test audio playback.
 
 ## License
 
-MIT — do whatever you want with it.
+The README previously identified this repository as MIT, but the repository does not include a license text. Verify the license before reuse. Check the terms of third-party apps, presets, and textures separately.
